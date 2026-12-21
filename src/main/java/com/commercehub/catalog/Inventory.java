@@ -17,5 +17,9 @@ public class Inventory extends BaseEntity {
         if(count>quantity)throw ApiException.conflict("Insufficient stock for "+product.getSku());
         quantity-=count;
     }
-    public void restore(int count){quantity=Math.addExact(quantity,count);}
+    public void restore(int count){
+        if(count<0)throw ApiException.invalid("Restock quantity must be positive");
+        if(count>Integer.MAX_VALUE-quantity)throw ApiException.conflict("Restock would exceed inventory quantity limit");
+        quantity+=count;
+    }
 }
