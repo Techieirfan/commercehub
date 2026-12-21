@@ -1,0 +1,16 @@
+target/
+.idea/
+*.iml
+.env
+*.log
+.DS_Store
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
+*.zip
+*.pdf
+/docs/report-diagrams/
+/docs/SCALER_SUBMISSION_EVIDENCE.md

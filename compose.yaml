@@ -1,0 +1,27 @@
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: commercehub
+      MYSQL_USER: commercehub
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in the local .env}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in the local .env}
+    ports:
+      - "127.0.0.1:3306:3306"
+    volumes:
+      - commercehub-db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  redis:
+    image: redis:7.4
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD:?Set REDIS_PASSWORD in the local .env}"]
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - commercehub-redis:/data
+volumes:
+  commercehub-db:
+  commercehub-redis:
