@@ -18,8 +18,11 @@ public class PaymentService {
     public Receipt pay(String email,Long id){
         var order=orders.locked(email,id);
         var existing=payments.findByOrderId(id);
-        if(existing.isPresent())return receipt(id,existing.get(),order.getState().name());
+        if(order.getState()==PurchaseOrder.State.PAID){
+            return receipt(id,existing.orElseThrow(() -> ApiException.missing("Payment")),order.getState().name());
+        }
         if(order.getState()!=PurchaseOrder.State.PENDING_PAYMENT)throw ApiException.conflict("Order is not awaiting payment");
+        if(existing.isPresent())throw ApiException.conflict("Payment already exists for this order");
         var auth=gateway.authorize("order:"+id,order.getTotal());
         if(order.getTotal().compareTo(auth.amount())!=0||!"INR".equals(auth.currency()))throw ApiException.conflict("Payment amount mismatch");
         var p=payments.save(new Payment(order,auth));order.transition(PurchaseOrder.State.PAID);

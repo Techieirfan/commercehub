@@ -58,9 +58,19 @@ class CommerceHubIntegrationTest {
         var receipt=payments.refund(email,first.id());
         assertThat(receipt.status()).isEqualTo("REFUNDED");
         assertThat(payments.refund(email,first.id()).refundReference()).isEqualTo(receipt.refundReference());
+        assertThatThrownBy(() -> payments.pay(email,first.id()))
+            .isInstanceOfSatisfying(ApiException.class,
+                error -> assertThat(error.status()).isEqualTo(HttpStatus.CONFLICT));
         assertThat(inventory.findByProductId(product).orElseThrow().getQuantity()).isEqualTo(5);
         assertThat(orders.get(email,first.id()).history()).extracting(OrderService.Event::state)
             .containsExactly("PENDING_PAYMENT","PAID","REFUNDED");
+    }
+
+    @Test void restockRejectsInventoryOverflow(){
+        assertThatThrownBy(() -> catalog.restock(product,Integer.MAX_VALUE))
+            .isInstanceOfSatisfying(ApiException.class,
+                error -> assertThat(error.status()).isEqualTo(HttpStatus.CONFLICT));
+        assertThat(inventory.findByProductId(product).orElseThrow().getQuantity()).isEqualTo(5);
     }
 
     @Test void shortageRollsBackAndCancellationRestoresStockOnce(){
